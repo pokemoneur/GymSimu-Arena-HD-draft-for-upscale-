@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import { ARENA_FLOORS, DEFAULT_ARENA_FLOOR } from './arenaFloors.js?v=g4-arena-floors-20261213-v2';
+import { ARENA_FLOORS, DEFAULT_ARENA_FLOOR } from './arenaFloors.js?v=g4-arena-floors-20261213-v3';
 
 export const ARENA_THEMES = {
   crimson: { trim: 0xdc1c1e, gold: 0xf5c440, led: 0xffd07a },
@@ -94,7 +94,11 @@ export async function loadTexturedArenaGLB(url) {
     texture.minFilter = filterMode[sampler.minFilter] || THREE.LinearMipmapLinearFilter;
     texture.wrapS = wrapMode[sampler.wrapS] || THREE.RepeatWrapping;
     texture.wrapT = wrapMode[sampler.wrapT] || THREE.RepeatWrapping;
-    texture.generateMipmaps = sampler.minFilter !== 9728 && sampler.minFilter !== 9729;
+    // Keep floor and wall art crisp when viewed at a shallow angle. The old
+    // GLB sampler disabled mipmaps on linear-filtered images, which made the
+    // large court look soft even on high-resolution displays.
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.needsUpdate = true;
     return texture;
   });
@@ -194,6 +198,13 @@ export class GymArenaManager {
     const loaded = await loadTexturedArenaGLB(this.glbUrl);
     this.arenaRoot = loaded.root; this.nodes = loaded.nodes; this.materials = Object.fromEntries(loaded.materials.map(material => [material.name, material]));
     this.textures = loaded.textures.filter(Boolean);
+    const maxAnisotropy = Math.min(this.renderer.capabilities.getMaxAnisotropy(), 16);
+    for (const texture of this.textures) {
+      texture.anisotropy = maxAnisotropy;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.needsUpdate = true;
+    }
     this.fieldTextures = Object.fromEntries(await Promise.all(Object.values(ARENA_FLOORS).map(async floor => {
       let texture = floor.textureName && this.textures.find(item => item.name === floor.textureName);
       if (!texture && floor.floorTextureUrl) {
@@ -201,6 +212,9 @@ export class GymArenaManager {
         texture.name = `External_${floor.id}_Court_Texture`;
         texture.flipY = false;
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = maxAnisotropy;
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.needsUpdate = true;
       }
       return [floor.id, texture || null];

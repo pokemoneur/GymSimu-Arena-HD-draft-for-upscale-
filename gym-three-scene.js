@@ -826,7 +826,7 @@ export function mountGymScene(stage, config = {}, onSave = null, onPurchase = nu
       // Load the authored, textured web-game room once through the arena
       // manager; its root is also the editable room used by the controls.
       world.arena = new GymArenaManager(world.renderer, world.scene, world.camera,
-        './models/Pokemon_Gym_Arena_WebGame.glb?v=g4-arena-floors-20261213-v1');
+        './models/Pokemon_Gym_Arena_WebGame.glb?v=g4-texture-sampling-20261213-v1');
       world.modelPromise = world.arena.load().then(model => {
         if (!world) return;
         world.model = world.arena.arenaRoot || model;
