@@ -1,6 +1,6 @@
 # GymSimu Beta – Cergyius Gym
 
-[Play GymSimu V2 in your browser](https://pokemoneur.github.io/Gym-simu-V2/).
+[Play GymSimu Arena HD in your browser](https://pokemoneur.github.io/GymSimu-Arena-HD-draft-for-upscale-/).
 
 If the page has not been published yet, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` publishes the game whenever a change is pushed to `main`.
 
